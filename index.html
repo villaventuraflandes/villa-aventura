@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Villa Aventura · Alquiler de Lujo en Flandes</title>
+  <meta name="description" content="Villa de lujo con sala de juegos, bolirana, futbito, WiFi y capacidad para 15 personas. Reserva ahora.">
+  <!-- Fonts & Libraries -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1e293b; scroll-behavior: smooth; }
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 85vh;
+      min-height: 650px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600');
+      background-size: cover;
+      background-position: center 30%;
+      z-index: -2;
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(0,0,0,0.2));
+      z-index: -1;
+    }
+    .hero-content { max-width: 1000px; padding: 0 20px; z-index: 2; }
+    .hero h1 { font-size: 3.5rem; font-weight: 700; margin-bottom: 16px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+    .hero p { font-size: 1.2rem; margin-bottom: 32px; }
+    /* Barra de búsqueda */
+    .search-card {
+      background: white;
+      border-radius: 48px;
+      padding: 8px 8px 8px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.3);
+      gap: 8px;
+    }
+    .search-item { flex: 1; min-width: 140px; position: relative; }
+    .search-item label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; color: #64748b; display: block; text-align: left; }
+    .search-item input, .search-item select { width: 100%; border: none; padding: 8px 0; font-size: 1rem; font-weight: 500; background: transparent; outline: none; cursor: pointer; }
+    /* Selector de huéspedes */
+    .guests-container { position: relative; }
+    .guests-trigger { display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 8px 0; }
+    .guests-trigger span:first-child { font-weight: 500; }
+    .guests-trigger span:last-child { color: #64748b; font-size: 0.9rem; }
+    .guests-dropdown {
+      position: absolute; top: 70px; left: 0; background: white; border-radius: 28px; box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+      width: 320px; z-index: 200; padding: 20px; display: none;
+    }
+    .guests-dropdown.show { display: block; }
+    .guest-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .guest-info h4 { font-weight: 600; margin-bottom: 4px; }
+    .guest-info p { font-size: 0.75rem; color: #64748b; }
+    .counter { display: flex; align-items: center; gap: 16px; }
+    .counter button { background: white; border: 1px solid #cbd5e1; border-radius: 50%; width: 32px; height: 32px; font-size: 1.2rem; font-weight: bold; cursor: pointer; color: #1e7e34; }
+    .counter button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .counter span { font-size: 1rem; font-weight: 600; min-width: 24px; text-align: center; }
+    .search-button { background: #1e7e34; color: white; border: none; padding: 0 32px; border-radius: 40px; font-weight: 600; cursor: pointer; height: 56px; transition: 0.2s; }
+    .search-button:hover { background: #0d3b2a; transform: scale(1.02); }
+    /* Secciones */
+    .section { padding: 80px 24px; max-width: 1400px; margin: 0 auto; }
+    .section-title { font-size: 2rem; font-weight: 600; text-align: center; margin-bottom: 48px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+    .property-card { border-radius: 24px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.08); transition: 0.3s; background: white; }
+    .property-card:hover { transform: translateY(-8px); }
+    .card-img { height: 250px; background-size: cover; background-position: center; }
+    .card-content { padding: 24px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; text-align: center; margin: 60px 0; }
+    .feature-icon { font-size: 2.5rem; color: #1e7e34; margin-bottom: 16px; }
+    .action-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 40px 0 20px; }
+    .btn-primary, .btn-secondary { padding: 14px 32px; border-radius: 40px; font-weight: 600; text-decoration: none; transition: 0.2s; display: inline-block; }
+    .btn-primary { background: #1e7e34; color: white; }
+    .btn-primary:hover { background: #0d3b2a; transform: scale(1.02); }
+    .btn-secondary { background: transparent; border: 2px solid #1e7e34; color: #1e7e34; }
+    .btn-secondary:hover { background: #1e7e34; color: white; }
+    .testimonials { background: #f8fafc; border-radius: 48px; padding: 60px 40px; }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; margin-top: 40px; }
+    .testimonial-card { background: white; padding: 24px; border-radius: 28px; }
+    .stars { color: #f59e0b; margin-bottom: 12px; }
+    .map-container { border-radius: 32px; overflow: hidden; margin: 40px 0; }
+    footer { background: #0f172a; color: #94a3b8; padding: 48px 24px; text-align: center; }
+    .calendar-container { max-width: 800px; margin: 40px auto; background: white; border-radius: 32px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+    /* Chatbot y WhatsApp */
+    .chatbot-btn, .whatsapp-float { position: fixed; bottom: 24px; width: 60px; height: 60px; border-radius: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1000; box-shadow: 0 8px 20px rgba(0,0,0,0.2); text-decoration: none; }
+    .chatbot-btn { left: 24px; background: #1e7e34; color: white; font-size: 28px; }
+    .whatsapp-float { right: 24px; background: #25D366; color: white; font-size: 32px; }
+    .chatbot-window { position: fixed; bottom: 100px; left: 24px; width: 350px; background: white; border-radius: 28px; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3); display: none; flex-direction: column; z-index: 1001; overflow: hidden; }
+    .chatbot-header { background: #1e7e34; color: white; padding: 14px 16px; display: flex; justify-content: space-between; font-weight: 600; }
+    .chatbot-messages { height: 320px; overflow-y: auto; padding: 12px; background: #f9fafb; display: flex; flex-direction: column; gap: 8px; }
+    .message-bot, .message-user { max-width: 85%; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; }
+    .message-bot { background: #e5e7eb; align-self: flex-start; }
+    .message-user { background: #1e7e34; color: white; align-self: flex-end; }
+    .quick-reply { display: inline-block; background: #f1f5f9; padding: 6px 12px; border-radius: 30px; margin: 4px; font-size: 0.75rem; cursor: pointer; }
+    .chatbot-input-area { display: flex; border-top: 1px solid #e2e8f0; }
+    .chatbot-input-area input { flex: 1; border: none; padding: 12px; }
+    .chatbot-input-area button { width: auto; border-radius: 0; padding: 0 16px; }
+    .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; color: white; flex-direction: column; }
+    .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .search-card { flex-direction: column; border-radius: 32px; padding: 16px; }
+      .search-item { width: 100%; }
+      .guests-dropdown { width: 100%; left: 0; }
+      .action-buttons { flex-direction: column; align-items: center; }
+      .chatbot-window { width: 290px; left: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 id="heroTitulo">Cargando...</h1>
+    <p id="heroSubtitulo"></p>
+    <div class="search-card">
+      <div class="search-item">
+        <label>📍 DÓNDE</label>
+        <select id="ciudadSelect"></select>
+      </div>
+      <div class="search-item">
+        <label>📅 LLEGADA</label>
+        <input type="text" id="fechaLlegada" placeholder="Agrega fecha" readonly>
+      </div>
+      <div class="search-item">
+        <label>📅 SALIDA</label>
+        <input type="text" id="fechaSalida" placeholder="Agrega fecha" readonly>
+      </div>
+      <div class="search-item guests-container">
+        <label>👥 QUIÉN</label>
+        <div class="guests-trigger" id="guestsTrigger">
+          <span>¿Cuántos?</span>
+          <span id="guestsSummary">2 adultos · 0 niños · 0 mascotas</span>
+        </div>
+        <div class="guests-dropdown" id="guestsDropdown">
+          <div class="guest-row"><div class="guest-info"><h4>Adultos</h4><p>13 años o más</p></div><div class="counter"><button id="adultosMinus">-</button><span id="adultosCount">2</span><button id="adultosPlus">+</button></div></div>
+          <div class="guest-row"><div class="guest-info"><h4>Niños</h4><p>2 – 12 años</p></div><div class="counter"><button id="ninosMinus">-</button><span id="ninosCount">0</span><button id="ninosPlus">+</button></div></div>
+          <div class="guest-row"><div class="guest-info"><h4>Bebés</h4><p>Menores de 2 años (no pagan)</p></div><div class="counter"><button id="bebesMinus">-</button><span id="bebesCount">0</span><button id="bebesPlus">+</button></div></div>
+          <div class="guest-row"><div class="guest-info"><h4>Mascotas</h4><p>Perros, gatos (consulte políticas)</p></div><div class="counter"><button id="mascotasMinus">-</button><span id="mascotasCount">0</span><button id="mascotasPlus">+</button></div></div>
+        </div>
+      </div>
+      <button class="search-button" id="btnBuscar">Buscar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIONES DINÁMICAS (se llenarán con JS) -->
+<div class="calendar-container" id="calendarioContainer" style="display: none;">
+  <div id="calendar"></div>
+  <div style="display: flex; gap: 16px; justify-content: center; margin-top: 16px;">
+    <span>🟢 Disponible</span> <span>🔴 Ocupado</span>
+  </div>
+</div>
+
+<div class="section" id="propiedadesSection">
+  <div class="section-title">🏡 Propiedades destacadas</div>
+  <div class="grid-cards" id="propiedadesGrid"></div>
+</div>
+
+<div class="section" id="serviciosSection">
+  <div class="section-title">✨ Servicios y comodidades</div>
+  <div class="features-grid" id="serviciosGrid"></div>
+</div>
+
+<div class="action-buttons" id="botonesAccion"></div>
+
+<div class="section testimonials" id="testimoniosSection">
+  <div class="section-title">⭐ Lo que dicen nuestros huéspedes</div>
+  <div class="testimonial-grid" id="testimoniosGrid"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">📍 ¿Dónde estamos?</div>
+  <div class="map-container">
+    <iframe width="100%" height="400" style="border:0;" loading="lazy" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31802.373605112318!2d-74.85037444863279!3d4.287617999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f5c6b8b6b6b6b%3A0x6b6b6b6b6b6b6b6b!2sCondominio%20Santa%20Hagia%20Sofia!5e0!3m2!1ses!2sco!4v1650000000000!5m2!1ses!2sco"></iframe>
+  </div>
+  <p style="text-align:center;">KM1 Vía Aeropuerto, Condominio Santa Hagia Sofía, Casa No. 70, Flandes, Tolima</p>
+</div>
+
+<footer id="footer">
+  <p>© 2025 Villa Aventura · Todos los derechos reservados</p>
+  <p id="contactoRedes"></p>
+</footer>
+
+<a href="#" id="whatsappFloat" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+<div class="chatbot-btn" id="chatbotBtn"><i class="fas fa-comment-dots"></i></div>
+<div class="chatbot-window" id="chatbotWindow">
+  <div class="chatbot-header"><span>🤖 Asistente Villa Aventura</span><span id="closeChatbot" style="cursor:pointer;">✕</span></div>
+  <div class="chatbot-messages" id="chatbotMessages">
+    <div class="message-bot">¡Hola! Soy el asistente virtual. ¿En qué puedo ayudarte?</div>
+    <div><span class="quick-reply" data-msg="precio">💰 Calcular precio</span><span class="quick-reply" data-msg="disponibilidad">📅 Disponibilidad</span><span class="quick-reply" data-msg="pago">💳 Métodos de pago</span></div>
+  </div>
+  <div class="chatbot-input-area"><input id="chatbotInput" placeholder="Escribe tu pregunta..."><button id="chatbotSend">Enviar</button></div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div>Cargando información...</div></div>
+
+<script>
+  // URL de su Web App de configuración (la que publicó con el script de Google Apps Script)
+  const CONFIG_API_URL="https://script.google.com/macros/s/AKfycbwwWXLAzuntbMOPXYHZZiqUj_ygT3A5Wux9_oHNyJB7x8jozL3aEzZIX99FWmAgYN-ozQ/exec"; // <-- REEMPLAZAR
+
+  let config = {};
+
+  // Variables del buscador
+  let adultos = 2, ninos = 0, bebes = 0, mascotas = 0;
+  let llegadaPicker, salidaPicker;
+
+  async function cargarConfiguracion() {
+    showLoading(true);
+    try {
+      const response = await fetch(CONFIG_API_URL);
+      config = await response.json();
+      aplicarConfiguracion();
+    } catch (error) {
+      console.error("Error cargando configuración:", error);
+      document.body.innerHTML = "<h1>Error al cargar la configuración. Por favor recargue la página.</h1>";
+    } finally {
+      showLoading(false);
+    }
+  }
+
+  function aplicarConfiguracion() {
+    // Portada
+    document.getElementById('heroTitulo').innerText = config.portada.titulo || "Villa Aventura";
+    document.getElementById('heroSubtitulo').innerText = config.portada.subtitulo || "";
+    document.querySelector('.hero-bg').style.backgroundImage = `linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.4)), url('${config.portada.imagen_url}')`;
+
+    // Ciudades
+    const ciudadSelect = document.getElementById('ciudadSelect');
+    ciudadSelect.innerHTML = '';
+    config.ciudades.forEach(ciudad => {
+      const option = document.createElement('option');
+      option.value = ciudad;
+      option.textContent = ciudad;
+      ciudadSelect.appendChild(option);
+    });
+
+    // Servicios
+    const serviciosGrid = document.getElementById('serviciosGrid');
+    serviciosGrid.innerHTML = '';
+    config.servicios.forEach(serv => {
+      const div = document.createElement('div');
+      div.innerHTML = `<div class="feature-icon"><i class="${serv.icono}"></i></div><div class="feature-title">${serv.titulo}</div><div>${serv.descripcion}</div>`;
+      serviciosGrid.appendChild(div);
+    });
+
+    // Propiedades destacadas
+    const propiedadesGrid = document.getElementById('propiedadesGrid');
+    propiedadesGrid.innerHTML = '';
+    config.propiedades.forEach(prop => {
+      const card = document.createElement('div');
+      card.className = 'property-card';
+      card.innerHTML = `
+        <div class="card-img" style="background-image: url('${prop.imagen}');"></div>
+        <div class="card-content">
+          <h3>${prop.titulo}</h3>
+          <p>${prop.descripcion}</p>
+          ${prop.precio ? `<div class="price" style="font-size:1.5rem;">${prop.precio}</div>` : ''}
+        </div>
+      `;
+      propiedadesGrid.appendChild(card);
+    });
+
+    // Testimonios
+    const testimoniosGrid = document.getElementById('testimoniosGrid');
+    testimoniosGrid.innerHTML = '';
+    config.testimonios.forEach(test => {
+      const card = document.createElement('div');
+      card.className = 'testimonial-card';
+      const estrellas = '★'.repeat(test.estrellas) + '☆'.repeat(5 - test.estrellas);
+      card.innerHTML = `<div class="stars">${estrellas}</div><div>"${test.texto}"<br><strong>— ${test.autor}</strong></div>`;
+      testimoniosGrid.appendChild(card);
+    });
+
+    // Botones de acción
+    const botonesDiv = document.getElementById('botonesAccion');
+    botonesDiv.innerHTML = `
+      <a href="${config.urlReserva}" class="btn-primary" target="_blank" rel="noopener noreferrer">📅 Reservar y cotizar ahora</a>
+      <a href="${config.urlOcupantes}" class="btn-secondary" target="_blank" rel="noopener noreferrer">📝 Registrar ocupantes</a>
+    `;
+
+    // Contacto y redes
+    const contactoRedes = document.getElementById('contactoRedes');
+    contactoRedes.innerHTML = `
+      <i class="fab fa-instagram"></i> ${config.contacto.instagram || ''} &nbsp; 
+      <i class="fab fa-facebook"></i> ${config.contacto.facebook || ''} &nbsp; 
+      <i class="fab fa-whatsapp"></i> ${config.contacto.whatsapp_numero || ''}
+    `;
+    const whatsappLink = document.getElementById('whatsappFloat');
+    if (config.contacto.whatsapp_numero) {
+      whatsappLink.href = `https://wa.me/${config.contacto.whatsapp_numero}`;
+    }
+  }
+
+  // =================== BUSCADOR Y REDIRECCIÓN ===================
+  function actualizarResumen() {
+    let texto = `${adultos} adulto${adultos !== 1 ? 's' : ''}`;
+    if (ninos > 0) texto += ` · ${ninos} niño${ninos !== 1 ? 's' : ''}`;
+    if (bebes > 0) texto += ` · ${bebes} bebé${bebes !== 1 ? 's' : ''}`;
+    if (mascotas > 0) texto += ` · ${mascotas} mascota${mascotas !== 1 ? 's' : ''}`;
+    document.getElementById('guestsSummary').innerText = texto;
+    document.getElementById('adultosCount').innerText = adultos;
+    document.getElementById('ninosCount').innerText = ninos;
+    document.getElementById('bebesCount').innerText = bebes;
+    document.getElementById('mascotasCount').innerText = mascotas;
+  }
+
+  document.getElementById('adultosPlus').onclick = () => { if (adultos < 10) { adultos++; actualizarResumen(); } };
+  document.getElementById('adultosMinus').onclick = () => { if (adultos > 1) { adultos--; actualizarResumen(); } };
+  document.getElementById('ninosPlus').onclick = () => { if (ninos < 5) { ninos++; actualizarResumen(); } };
+  document.getElementById('ninosMinus').onclick = () => { if (ninos > 0) { ninos--; actualizarResumen(); } };
+  document.getElementById('bebesPlus').onclick = () => { if (bebes < 5) { bebes++; actualizarResumen(); } };
+  document.getElementById('bebesMinus').onclick = () => { if (bebes > 0) { bebes--; actualizarResumen(); } };
+  document.getElementById('mascotasPlus').onclick = () => { if (mascotas < 3) { mascotas++; actualizarResumen(); } };
+  document.getElementById('mascotasMinus').onclick = () => { if (mascotas > 0) { mascotas--; actualizarResumen(); } };
+
+  // Toggle desplegable
+  const guestsTrigger = document.getElementById('guestsTrigger');
+  const guestsDropdown = document.getElementById('guestsDropdown');
+  guestsTrigger.addEventListener('click', (e) => { e.stopPropagation(); guestsDropdown.classList.toggle('show'); });
+  document.addEventListener('click', (e) => { if (!document.querySelector('.guests-container').contains(e.target)) guestsDropdown.classList.remove('show'); });
+  actualizarResumen();
+
+  // Inicializar datepickers (llegada y salida)
+  function initDatePickers() {
+    llegadaPicker = flatpickr("#fechaLlegada", {
+      locale: "es",
+      dateFormat: "Y-m-d",
+      minDate: "today",
+      onChange: (dates) => {
+        if (dates.length && salidaPicker) {
+          salidaPicker.set('minDate', dates[0]);
+        }
+      }
+    });
+    salidaPicker = flatpickr("#fechaSalida", {
+      locale: "es",
+      dateFormat: "Y-m-d",
+      minDate: "today"
+    });
+  }
+
+  // Botón Buscar
+  document.getElementById('btnBuscar').addEventListener('click', () => {
+    const llegada = document.getElementById('fechaLlegada').value;
+    const salida = document.getElementById('fechaSalida').value;
+    if (!llegada || !salida) {
+      alert("Por favor selecciona fechas de llegada y salida.");
+      return;
+    }
+    const ciudad = document.getElementById('ciudadSelect').value;
+    const totalNinos = ninos + bebes; // bebés no pagan, pero se envían como niños
+    const urlBase = config.urlReserva;
+    // Construir URL con parámetros
+    const params = new URLSearchParams();
+    params.append('fechaIngreso', llegada);
+    params.append('fechaSalida', salida);
+    params.append('adultos', adultos);
+    params.append('ninos', totalNinos);
+    params.append('mascotas', mascotas);
+    params.append('ciudad', ciudad);
+    const url = `${urlBase}?${params.toString()}`;
+    window.open(url, '_blank');
+  });
+
+  // =================== CHATBOT SIMPLE ===================
+  (function() {
+    const chatbotBtn = document.getElementById('chatbotBtn');
+    const chatbotWindow = document.getElementById('chatbotWindow');
+    const closeChatbot = document.getElementById('closeChatbot');
+    const chatbotInput = document.getElementById('chatbotInput');
+    const chatbotSend = document.getElementById('chatbotSend');
+    const messages = document.getElementById('chatbotMessages');
+
+    function addMessage(text, isUser = false) {
+      const div = document.createElement('div');
+      div.className = isUser ? 'message-user' : 'message-bot';
+      div.innerText = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addQuickReplies(replies) {
+      const container = document.createElement('div');
+      container.style.display = 'flex';
+      container.style.flexWrap = 'wrap';
+      container.style.marginTop = '8px';
+      replies.forEach(r => {
+        const btn = document.createElement('span');
+        btn.className = 'quick-reply';
+        btn.innerText = r.text;
+        btn.setAttribute('data-msg', r.value);
+        container.appendChild(btn);
+      });
+      messages.appendChild(container);
+    }
+
+    function handleChatbotMessage(msg) {
+      const clean = msg.toLowerCase().trim();
+      if (clean.includes('precio')) {
+        addMessage("💰 Usa el buscador de arriba: selecciona fechas, número de personas y haz clic en 'Buscar'. Te llevará al formulario de reserva con los datos precargados.", false);
+        addQuickReplies([{text:"📅 Buscar ahora", value:"buscar"}]);
+        return;
+      }
+      if (clean.includes('disponibilidad')) {
+        addMessage("📅 Las fechas ocupadas se muestran en el calendario (si está visible). También puedes consultar disponibilidad en el buscador.", false);
+        addQuickReplies([{text:"💰 Calcular precio", value:"precio"}]);
+        return;
+      }
+      if (clean.includes('pago')) {
+        addMessage("💳 Aceptamos tarjeta débito/crédito (link seguro), NEQUI, Daviplata y transferencia bancaria. Al reservar recibirás un link de pago.", false);
+        addQuickReplies([{text:"📞 Contactar por WhatsApp", value:"whatsapp"}]);
+        return;
+      }
+      if (clean.includes('whatsapp')) {
+        addMessage(`📱 Escríbenos al ${config.contacto.whatsapp_numero || '3224042119'} por WhatsApp.`, false);
+        return;
+      }
+      addMessage("🤔 No entendí tu pregunta. Puedo ayudarte con precios, disponibilidad y métodos de pago.", false);
+      addQuickReplies([{text:"💰 Precios", value:"precio"},{text:"📅 Disponibilidad", value:"disponibilidad"},{text:"💳 Pagos", value:"pago"}]);
+    }
+
+    chatbotBtn.onclick = () => chatbotWindow.style.display = 'flex';
+    closeChatbot.onclick = () => chatbotWindow.style.display = 'none';
+    chatbotSend.onclick = () => {
+      const text = chatbotInput.value.trim();
+      if (text) {
+        addMessage(text, true);
+        handleChatbotMessage(text);
+        chatbotInput.value = '';
+      }
+    };
+    chatbotInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') chatbotSend.click(); });
+    document.addEventListener('click', (e) => {
+      if (e.target.classList && e.target.classList.contains('quick-reply')) {
+        const val = e.target.getAttribute('data-msg');
+        if (val === 'buscar') document.getElementById('btnBuscar').click();
+        else if (val === 'whatsapp') window.open(`https://wa.me/${config.contacto.whatsapp_numero || '573224042119'}`, '_blank');
+        else handleChatbotMessage(val);
+      }
+    });
+  })();
+
+  function showLoading(show) {
+    document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+  }
+
+  // Inicializar
+  window.addEventListener('load', () => {
+    initDatePickers();
+    cargarConfiguracion();
+  });
+</script>
+</body>
+</html>
